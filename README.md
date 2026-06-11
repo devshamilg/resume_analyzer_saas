@@ -5,4 +5,4 @@
 Stack:
 - FastAPI
 - SQLAlchemy
-- LLM API
+- OpenAI Python SDK to analyze resumes with AI

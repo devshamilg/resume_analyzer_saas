@@ -1,7 +1,8 @@
 from typing import Annotated
 from fastapi import APIRouter, UploadFile, File
 from fastapi.responses import FileResponse
-from schemas import AnalyzeResponse
+from utils import analyze_openai
+import fitz 
 
 router = APIRouter()
 
@@ -11,4 +12,17 @@ async def get_main_page():
 
 @router.post("/api/analyze")
 async def analyze_resume(resume: Annotated[UploadFile, File()]):
-    return {"filename": resume.filename}
+    pdf_bytes = await resume.read()
+
+    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+
+    text = "".join(page.get_text() for page in doc)
+
+    doc.close()
+
+    result = await analyze_openai(text)
+
+    return {"score": result.score,
+            "verdict": result.verdict,
+            "strengths": result.strengths,
+            "improvements": result.improvements}
